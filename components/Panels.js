@@ -12,11 +12,11 @@ export function Board({ user }) {
   useEffect(() => { get(); }, [weekly]);
   async function join() {
     const { error } = await sb.from('profiles').upsert({ user_id: user.id, nickname: name.trim() });
-    setMsg(error ? 'الاسم مأخوذ أو مو بين 2 و20 حرف.' : ''); if (!error) setSaved(name.trim()); get();
+    setMsg(error ? 'الاسم مستخدم، أو طوله ليس بين 2 و20 حرفاً.' : ''); if (!error) setSaved(name.trim()); get();
   }
   return <>
-    <nav><button className={weekly ? 'on' : ''} onClick={() => setWeekly(true)}>هالأسبوع</button><button className={weekly ? '' : 'on'} onClick={() => setWeekly(false)}>الكل</button></nav>
-    {user ? saved ? <p>اسمك: <bdi>{saved}</bdi> <button onClick={() => { setName(saved); setSaved(''); }}>تغيير</button></p> : <><input placeholder="اسمك المستعار بالمنافسة" value={name} onChange={e => setName(e.target.value)} /><button onClick={join}>حفظ الاسم</button> {msg}</> : <p>سجّل دخول حتى تشارك بالمنافسة.</p>}
+    <nav><button className={weekly ? 'on' : ''} onClick={() => setWeekly(true)}>هذا الأسبوع</button><button className={weekly ? '' : 'on'} onClick={() => setWeekly(false)}>الكل</button></nav>
+    {user ? saved ? <p>اسمك: <bdi>{saved}</bdi> <button onClick={() => { setName(saved); setSaved(''); }}>تغيير</button></p> : <><input placeholder="اسمك المستعار في المنافسة" value={name} onChange={e => setName(e.target.value)} /><button onClick={join}>حفظ الاسم</button> {msg}</> : <p>سجّل الدخول للمشاركة في المنافسة.</p>}
     {rows.map((r, i) => <div key={r.name} className={'box ' + (r.me ? 'ok' : '')}>{['🥇','🥈','🥉'][i] || i + 1} <bdi>{r.name}</bdi> — {r.points} نقطة</div>)}
   </>;
 }
@@ -46,11 +46,11 @@ export function Progress({ subject, all, done }) {
   function toggle(k) { const f = { ...finished, [k]: !finished[k] }; setFinished(f); save('fin', f); }
   return <>
     <div className="box"><h3>العلامة المتوقعة لكل مادة</h3>
-      {Object.entries(SUBJECTS).map(([k, s]) => { const e = estimate(k); return <p key={k}>{s.name}: {e.n < 20 ? `حل ${20 - e.n} أسئلة كمان حتى يطلع التوقع` : `بين ${e.low} و${e.high} من 100`}</p>; })}</div>
-    <div className="box"><h3>خطتك</h3>
+      {Object.entries(SUBJECTS).map(([k, s]) => { const e = estimate(k); return <p key={k}>{s.name}: {e.n < 20 ? `أجب عن ${20 - e.n} من الأسئلة الإضافية لإظهار التوقع` : `بين ${e.low} و${e.high} من 100`}</p>; })}</div>
+    <div className="box"><h3>خطتك الدراسية</h3>
       <progress max={total} value={total - left.length} />
       <input type="date" value={date} onChange={e => { setDate(e.target.value); save('date', e.target.value); }} />
-      {days > 0 && left.length > 0 && <p>باقي {days} يوم: خلّص {Math.ceil(left.length / days)} فصل باليوم، وابدأ بـ{title(left[0])}.</p>}
+      {days > 0 && left.length > 0 && <p>الأيام المتبقية: {days}. المطلوب إنجاز {Math.ceil(left.length / days)} من الفصول يومياً، ابتداءً من {title(left[0])}.</p>}
       {weak.length > 0 && <p className="no">راجع: {weak.map(title).join('، ')}</p>}
       {SUBJECTS[subject].ch.map(c => <label key={c.n} style={{ display: 'block' }}><input type="checkbox" checked={!!finished[subject + c.n]} onChange={() => toggle(subject + c.n)} /> {title(c)}</label>)}
     </div>

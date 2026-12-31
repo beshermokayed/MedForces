@@ -24,11 +24,11 @@ export default function Admin({ subject, chapter, onAdded }) {
   async function add(rows) {
     const { error } = await sb.from('questions').insert(rows.map(r => ({ subject, chapter, ...r })));
     if (error) return setMsg(error.message);
-    setMsg('انضافت الأسئلة.'); setF(empty()); setBulk(''); onAdded();
+    setMsg('تمت إضافة الأسئلة.'); setF(empty()); setBulk(''); onAdded();
   }
   const row = (c, correct) => ({ body: c[0], options: c.slice(1, 5), correct, year: c[5] || null, explanation: c[6] || null });
   function one() {
-    if (f.slice(0, 5).some(v => !v.trim())) return setMsg('عبّي السؤال والخيارات الأربعة.');
+    if (f.slice(0, 5).some(v => !v.trim())) return setMsg('يُرجى إدخال السؤال والخيارات الأربعة.');
     add([row(f, right)]);
   }
   function parse(text) {
@@ -59,10 +59,10 @@ export default function Admin({ subject, chapter, onAdded }) {
     <p>الجواب الصحيح: {[0,1,2,3].map(i => <button key={i} className={right === i ? 'on' : ''} onClick={() => setRight(i)}>{i + 1}</button>)}</p>
     <div className="box"><p><Sci t={f[0] || 'المعاينة'} /></p>{f.slice(1, 5).map((o, i) => <p key={i} className={right === i ? 'ok' : ''}>{i + 1}. <Sci t={o} /></p>)}<small><Sci t={f[6]} /></small></div>
     <button className="on" onClick={one}>إضافة السؤال</button>
-    <details><summary>إضافة عدة أسئلة دفعة وحدة</summary>
+    <details><summary>إضافة عدة أسئلة دفعة واحدة</summary>
       <pre dir="rtl">{'س: ما صيغة الماء؟\n- CO_2\n+ H_2O\n- O_2\n- H_2\nدورة: 2024\nشرح: ذرتا هيدروجين وذرة أكسجين'}</pre>
-      <textarea rows={10} dir="auto" value={bulk} onFocus={e => active.current = { i: 7, el: e.target }} onChange={e => setBulk(e.target.value)} placeholder="سطر فاضي بين كل سؤال والتاني" />
-      {parsed.rows.length > 0 && <p className={parsed.errors.length ? 'no' : 'ok'}>{parsed.errors.length ? `في خطأ بالأسئلة رقم: ${parsed.errors.join('، ')}` : `جاهز: ${parsed.rows.length} سؤال`}</p>}
+      <textarea rows={10} dir="auto" value={bulk} onFocus={e => active.current = { i: 7, el: e.target }} onChange={e => setBulk(e.target.value)} placeholder="اترك سطراً فارغاً بين كل سؤال وآخر" />
+      {parsed.rows.length > 0 && <p className={parsed.errors.length ? 'no' : 'ok'}>{parsed.errors.length ? `يوجد خطأ في الأسئلة ذات الأرقام: ${parsed.errors.join('، ')}` : `جاهز: ${parsed.rows.length} سؤال`}</p>}
       <button className="on" disabled={!parsed.rows.length || parsed.errors.length > 0} onClick={() => add(parsed.rows)}>إضافة الكل</button></details>
     <p>{msg}</p>
   </div>;

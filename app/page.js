@@ -21,11 +21,11 @@ export default function Page() {
   const uid = useRef();
 
   async function fetchAll() {
-    if (!sb) return setMsg('حط مفاتيح Supabase بملف ‎.env.local');
+    if (!sb) return setMsg('لم تُضبط مفاتيح Supabase.');
     let out = [];
     for (let from = 0; ; from += 1000) {
       const { data, error } = await sb.from('questions').select('id,subject,chapter,body,options,year').order('id').range(from, from + 999);
-      if (error) return setMsg('تعذّر تحميل الأسئلة، حدّث الصفحة.');
+      if (error) return setMsg('تعذّر تحميل الأسئلة، يُرجى تحديث الصفحة.');
       out = out.concat(data);
       if (data.length < 1000) break;
     }
@@ -77,17 +77,18 @@ export default function Page() {
       const qs = inSub.filter(q => q.chapter === c.n), solved = qs.filter(q => q.id in done).length;
       return <button key={c.n} className="chapter" onClick={() => setChap(c)}>
         <b>{c.n}</b><span>{c.name || `الفصل ${c.n}`}</span>
-        {qs.length ? <><progress max={qs.length} value={solved} /><small>حليت {solved} من {qs.length}</small></> : <small>ما في أسئلة بعد</small>}
+        {qs.length ? <><progress max={qs.length} value={solved} /><small>أنجزت {solved} من {qs.length}</small></> : <small>لا توجد أسئلة بعد</small>}
       </button>;
     })}</div>}
     {view === 'study' && chap && <>
       <button onClick={() => setChap(null)}>رجوع للفصول</button><h2>{title(chap)}</h2>
       {admin && <details><summary>إضافة أسئلة</summary><Admin key={sub + chap.n} subject={sub} chapter={chap.n} onAdded={fetchAll} /></details>}
       {list(inSub.filter(q => q.chapter === chap.n))}
-      {!inSub.some(q => q.chapter === chap.n) && <p>ما في أسئلة بهالفصل بعد.</p>}
+      {!inSub.some(q => q.chapter === chap.n) && <p>لا توجد أسئلة في هذا الفصل بعد.</p>}
     </>}
-    {view === 'wrong' && (wrong.length ? list(wrong) : <p>صلّحت كل أخطائك بهالمادة 👏</p>)}
+    {view === 'wrong' && (wrong.length ? list(wrong) : <p>صحّحت جميع أخطائك في هذه المادة 👏</p>)}
     {view === 'progress' && <Progress key={sub} subject={sub} all={all} done={done} />}
     {view === 'board' && <Board user={user} />}
+    <footer>MokayedWorkspace</footer>
   </main>;
 }
