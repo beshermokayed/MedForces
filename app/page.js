@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { sb, SUBJECTS, title, load, save } from '@/lib/data';
 import Question from '@/components/Question';
 import Admin from '@/components/Admin';
+import Login from '@/components/Login';
 import { Board, Progress } from '@/components/Panels';
 
 const day = d => new Date(Date.now() - d * 864e5).toDateString();
@@ -16,8 +17,6 @@ export default function Page() {
   const [user, setUser] = useState(null);
   const [admin, setAdmin] = useState(false);
   const [streak, setStreak] = useState({ d: '', n: 0 });
-  const [mail, setMail] = useState('');
-  const [pass, setPass] = useState('');
   const [msg, setMsg] = useState('');
   const uid = useRef();
 
@@ -57,35 +56,37 @@ export default function Page() {
       setStreak(s); save('streak', s);
     }
   }
-  async function auth(method) {
-    if (!sb) return;
-    const { data, error } = await sb.auth[method]({ email: mail, password: pass });
-    if (error) return setMsg(error.message);
-    setMsg(data.session ? '' : 'افتح إيميلك وأكّد الحساب.');
-    if (data.session) setView('study');
-  }
   const tab = (v, label) => <button className={view === v ? 'on' : ''} onClick={() => { setView(v); setChap(null); }}>{label}</button>;
   const list = qs => qs.map(q => <Question key={q.id} q={q} prev={done[q.id]} admin={admin} onAnswer={answer} />);
   const inSub = all.filter(q => q.subject === sub);
+  const wrong = inSub.filter(q => done[q.id] === false);
   const shownStreak = [day(0), day(1)].includes(streak.d) ? streak.n : 0;
 
   return <main>
-    <h1>MedForces {shownStreak > 0 && <small>🔥 {shownStreak} يوم</small>}</h1>
-    <button onClick={() => user ? sb.auth.signOut() : setView('login')}>{user ? 'تسجيل الخروج' : 'تسجيل الدخول (اختياري)'}</button>
-    <p>{msg}</p>
-    <nav>{Object.entries(SUBJECTS).map(([k, s]) => <button key={k} className={sub === k ? 'on' : ''} onClick={() => { setSub(k); setChap(null); }}>{s.name}</button>)}</nav>
-    <nav>{tab('study', 'الفصول')}{tab('wrong', 'أخطائي')}{tab('progress', 'تقدّمي')}{tab('board', 'المنافسة')}</nav>
-    {view === 'login' && !user && <div className="box">
-      <input type="email" placeholder="الإيميل" value={mail} onChange={e => setMail(e.target.value)} />
-      <input type="password" placeholder="كلمة السر" value={pass} onChange={e => setPass(e.target.value)} />
-      <button className="on" onClick={() => auth('signInWithPassword')}>دخول</button> <button onClick={() => auth('signUp')}>حساب جديد</button></div>}
-    {view === 'study' && !chap && SUBJECTS[sub].ch.map(c => <button key={c.n} className="row" onClick={() => setChap(c)}>{title(c)} <small>({inSub.filter(q => q.chapter === c.n).length})</small></button>)}
+    <header>
+      <h1>MedForces</h1>
+      <div>{shownStreak > 0 && <small>🔥 {shownStreak} يوم </small>}
+        <button type="button" onClick={() => user ? sb.auth.signOut() : setView('login')}>{user ? 'خروج' : 'تسجيل الدخول'}</button></div>
+    </header>
+    <svg className="pulse" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18H150l10-8 10 8h10l8 16 12-32 10 24 8-8h182" /></svg>
+    {msg && <p className="no">{msg}</p>}
+    <nav className="tabs">{tab('study', 'الفصول')}{(wrong.length > 0 || view === 'wrong') && tab('wrong', `أخطائي (${wrong.length})`)}{tab('progress', 'تقدّمي')}{tab('board', 'المنافسة')}</nav>
+    {view !== 'board' && !chap && <nav>{Object.entries(SUBJECTS).map(([k, s]) => <button key={k} className={sub === k ? 'on' : ''} onClick={() => setSub(k)}>{s.name}</button>)}</nav>}
+    {view === 'login' && !user && <Login onClose={() => setView('study')} />}
+    {(view === 'study' || view === 'login') && !chap && <div className="grid">{SUBJECTS[sub].ch.map(c => {
+      const qs = inSub.filter(q => q.chapter === c.n), solved = qs.filter(q => q.id in done).length;
+      return <button key={c.n} className="chapter" onClick={() => setChap(c)}>
+        <b>{c.n}</b><span>{c.name || `الفصل ${c.n}`}</span>
+        {qs.length ? <><progress max={qs.length} value={solved} /><small>حليت {solved} من {qs.length}</small></> : <small>ما في أسئلة بعد</small>}
+      </button>;
+    })}</div>}
     {view === 'study' && chap && <>
-      <button onClick={() => setChap(null)}>رجوع</button><h2>{title(chap)}</h2>
-      {admin && <Admin key={sub + chap.n} subject={sub} chapter={chap.n} onAdded={fetchAll} />}
+      <button onClick={() => setChap(null)}>رجوع للفصول</button><h2>{title(chap)}</h2>
+      {admin && <details><summary>إضافة أسئلة</summary><Admin key={sub + chap.n} subject={sub} chapter={chap.n} onAdded={fetchAll} /></details>}
       {list(inSub.filter(q => q.chapter === chap.n))}
+      {!inSub.some(q => q.chapter === chap.n) && <p>ما في أسئلة بهالفصل بعد.</p>}
     </>}
-    {view === 'wrong' && list(inSub.filter(q => done[q.id] === false))}
+    {view === 'wrong' && (wrong.length ? list(wrong) : <p>صلّحت كل أخطائك بهالمادة 👏</p>)}
     {view === 'progress' && <Progress key={sub} subject={sub} all={all} done={done} />}
     {view === 'board' && <Board user={user} />}
   </main>;

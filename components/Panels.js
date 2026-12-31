@@ -6,15 +6,17 @@ export function Board({ user }) {
   const [weekly, setWeekly] = useState(true);
   const [name, setName] = useState('');
   const [msg, setMsg] = useState('');
+  const [saved, setSaved] = useState('');
+  useEffect(() => { setSaved(''); if (user) sb.from('profiles').select('nickname').eq('user_id', user.id).maybeSingle().then(r => setSaved(r.data?.nickname || '')); }, [user]);
   const get = () => sb?.rpc('leaderboard', { weekly }).then(r => setRows(r.data || []));
   useEffect(() => { get(); }, [weekly]);
   async function join() {
     const { error } = await sb.from('profiles').upsert({ user_id: user.id, nickname: name.trim() });
-    setMsg(error ? 'الاسم مأخوذ أو مو بين 2 و20 حرف.' : 'تم.'); get();
+    setMsg(error ? 'الاسم مأخوذ أو مو بين 2 و20 حرف.' : ''); if (!error) setSaved(name.trim()); get();
   }
   return <>
     <nav><button className={weekly ? 'on' : ''} onClick={() => setWeekly(true)}>هالأسبوع</button><button className={weekly ? '' : 'on'} onClick={() => setWeekly(false)}>الكل</button></nav>
-    {user ? <><input placeholder="اسمك المستعار بالمنافسة" value={name} onChange={e => setName(e.target.value)} /><button onClick={join}>حفظ الاسم</button> {msg}</> : <p>سجّل دخول حتى تشارك بالمنافسة.</p>}
+    {user ? saved ? <p>اسمك: <bdi>{saved}</bdi> <button onClick={() => { setName(saved); setSaved(''); }}>تغيير</button></p> : <><input placeholder="اسمك المستعار بالمنافسة" value={name} onChange={e => setName(e.target.value)} /><button onClick={join}>حفظ الاسم</button> {msg}</> : <p>سجّل دخول حتى تشارك بالمنافسة.</p>}
     {rows.map((r, i) => <div key={r.name} className={'box ' + (r.me ? 'ok' : '')}>{['🥇','🥈','🥉'][i] || i + 1} <bdi>{r.name}</bdi> — {r.points} نقطة</div>)}
   </>;
 }
