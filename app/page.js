@@ -63,12 +63,11 @@ export default function Page() {
   return <main>
     <header>
       <h1>MedForces</h1>
-      <div>{shownStreak > 0 && <small>🔥 {shownStreak} يوم </small>}
+      <div className="actions">{shownStreak > 0 && <span className="streak">أيام متتالية <b>{shownStreak}</b></span>}
         <button type="button" onClick={() => user ? sb.auth.signOut() : setView('login')}>{user ? 'خروج' : 'تسجيل الدخول'}</button></div>
     </header>
-    <svg className="pulse" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18H150l10-8 10 8h10l8 16 12-32 10 24 8-8h182" /></svg>
     {msg && <p className="no">{msg}</p>}
-    <nav className="tabs">{tab('study', 'الفصول')}{tab('progress', 'تقدّمي')}{tab('board', 'المنافسة')}</nav>
+    <nav className="tabs">{tab('study', 'الفصول')}{tab('progress', 'متابعة الأداء')}{tab('board', 'الترتيب')}</nav>
     {view !== 'board' && !chap && <nav>{Object.entries(SUBJECTS).map(([k, s]) => <button key={k} className={sub === k ? 'on' : ''} onClick={() => setSub(k)}>{s.name}</button>)}</nav>}
     {view === 'login' && !user && <Login onClose={() => setView('study')} />}
     {(view === 'study' || view === 'login') && !chap && <div className="grid">{SUBJECTS[sub].ch.map(c => {
