@@ -19,6 +19,6 @@ export default function Chapter({ qs, done, admin, onAnswer }) {
     </nav>
     {tab === 'solved' && solved.length > 0 && <p>الصحيحة: {solved.length - wrong}، الخاطئة: {wrong}</p>}
     {shown.map(q => <Question key={tab + q.id} q={q} prev={done[q.id]} admin={admin} onAnswer={onAnswer} />)}
-    {!shown.length && <p>{tab === 'new' ? 'أنجزت جميع أسئلة هذا الفصل 👏' : 'لم تحلّ أي سؤال بعد.'}</p>}
+    {!shown.length && <p>{tab === 'new' ? 'أنجزت جميع أسئلة هذا الفصل' : 'لم تحلّ أي سؤال بعد.'}</p>}
   </>;
 }

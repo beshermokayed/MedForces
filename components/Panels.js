@@ -16,8 +16,8 @@ export function Board({ user }) {
   }
   return <>
     <nav><button className={weekly ? 'on' : ''} onClick={() => setWeekly(true)}>هذا الأسبوع</button><button className={weekly ? '' : 'on'} onClick={() => setWeekly(false)}>الكل</button></nav>
-    {user ? saved ? <p>اسمك: <bdi>{saved}</bdi> <button onClick={() => { setName(saved); setSaved(''); }}>تغيير</button></p> : <><input placeholder="اسمك المستعار في المنافسة" value={name} onChange={e => setName(e.target.value)} /><button onClick={join}>حفظ الاسم</button> {msg}</> : <p>سجّل الدخول للمشاركة في المنافسة.</p>}
-    {rows.map((r, i) => <div key={r.name} className={'box ' + (r.me ? 'ok' : '')}>{['🥇','🥈','🥉'][i] || i + 1} <bdi>{r.name}</bdi> — {r.points} نقطة</div>)}
+    {user ? saved ? <p>اسمك: <bdi>{saved}</bdi> <button onClick={() => { setName(saved); setSaved(''); }}>تغيير</button></p> : <><input placeholder="الاسم المستعار في الترتيب" value={name} onChange={e => setName(e.target.value)} /><button onClick={join}>حفظ الاسم</button> {msg}</> : <p>سجّل الدخول للظهور في الترتيب.</p>}
+    {rows.map((r, i) => <div key={r.name} className={'box ' + (r.me ? 'ok' : '')}><span className="rank">{i + 1}</span> <bdi>{r.name}</bdi> — {r.points} نقطة</div>)}
   </>;
 }
 
@@ -45,9 +45,9 @@ export function Progress({ subject, all, done }) {
   const days = date ? Math.ceil((new Date(date) - Date.now()) / 864e5) : 0;
   function toggle(k) { const f = { ...finished, [k]: !finished[k] }; setFinished(f); save('fin', f); }
   return <>
-    <div className="box"><h3>العلامة المتوقعة لكل مادة</h3>
+    <div className="box"><h3>الدرجة المتوقعة لكل مادة</h3>
       {Object.entries(SUBJECTS).map(([k, s]) => { const e = estimate(k); return <p key={k}>{s.name}: {e.n < 20 ? `أجب عن ${20 - e.n} من الأسئلة الإضافية لإظهار التوقع` : `بين ${e.low} و${e.high} من 100`}</p>; })}</div>
-    <div className="box"><h3>خطتك الدراسية</h3>
+    <div className="box"><h3>الخطة الدراسية</h3>
       <progress max={total} value={total - left.length} />
       <input type="date" value={date} onChange={e => { setDate(e.target.value); save('date', e.target.value); }} />
       {days > 0 && left.length > 0 && <p>الأيام المتبقية: {days}. المطلوب إنجاز {Math.ceil(left.length / days)} من الفصول يومياً، ابتداءً من {title(left[0])}.</p>}
