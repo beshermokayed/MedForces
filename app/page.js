@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { sb, SUBJECTS, title, load, save } from '@/lib/data';
-import Question from '@/components/Question';
+import Chapter from '@/components/Chapter';
 import Admin from '@/components/Admin';
 import Login from '@/components/Login';
 import { Board, Progress } from '@/components/Panels';
@@ -57,9 +57,7 @@ export default function Page() {
     }
   }
   const tab = (v, label) => <button className={view === v ? 'on' : ''} onClick={() => { setView(v); setChap(null); }}>{label}</button>;
-  const list = qs => qs.map(q => <Question key={q.id} q={q} prev={done[q.id]} admin={admin} onAnswer={answer} />);
   const inSub = all.filter(q => q.subject === sub);
-  const wrong = inSub.filter(q => done[q.id] === false);
   const shownStreak = [day(0), day(1)].includes(streak.d) ? streak.n : 0;
 
   return <main>
@@ -70,7 +68,7 @@ export default function Page() {
     </header>
     <svg className="pulse" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18H150l10-8 10 8h10l8 16 12-32 10 24 8-8h182" /></svg>
     {msg && <p className="no">{msg}</p>}
-    <nav className="tabs">{tab('study', 'الفصول')}{(wrong.length > 0 || view === 'wrong') && tab('wrong', `أخطائي (${wrong.length})`)}{tab('progress', 'تقدّمي')}{tab('board', 'المنافسة')}</nav>
+    <nav className="tabs">{tab('study', 'الفصول')}{tab('progress', 'تقدّمي')}{tab('board', 'المنافسة')}</nav>
     {view !== 'board' && !chap && <nav>{Object.entries(SUBJECTS).map(([k, s]) => <button key={k} className={sub === k ? 'on' : ''} onClick={() => setSub(k)}>{s.name}</button>)}</nav>}
     {view === 'login' && !user && <Login onClose={() => setView('study')} />}
     {(view === 'study' || view === 'login') && !chap && <div className="grid">{SUBJECTS[sub].ch.map(c => {
@@ -83,10 +81,8 @@ export default function Page() {
     {view === 'study' && chap && <>
       <button onClick={() => setChap(null)}>رجوع للفصول</button><h2>{title(chap)}</h2>
       {admin && <details><summary>إضافة أسئلة</summary><Admin key={sub + chap.n} subject={sub} chapter={chap.n} onAdded={fetchAll} /></details>}
-      {list(inSub.filter(q => q.chapter === chap.n))}
-      {!inSub.some(q => q.chapter === chap.n) && <p>لا توجد أسئلة في هذا الفصل بعد.</p>}
+      <Chapter key={(user?.id || 'guest') + sub + chap.n} qs={inSub.filter(q => q.chapter === chap.n)} done={done} admin={admin} onAnswer={answer} />
     </>}
-    {view === 'wrong' && (wrong.length ? list(wrong) : <p>صحّحت جميع أخطائك في هذه المادة 👏</p>)}
     {view === 'progress' && <Progress key={sub} subject={sub} all={all} done={done} />}
     {view === 'board' && <Board user={user} />}
     <footer>MokayedWorkspace</footer>
